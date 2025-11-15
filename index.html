@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="uk">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Base Wallet Connect</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0052ff 0%, #1a73e8 100%);
+            min-height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 48px;
+            box-shadow: 0 20px 60px rgba(0, 82, 255, 0.15);
+            text-align: center;
+            max-width: 480px;
+            width: 90%;
+            margin: 20px;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+            background: linear-gradient(135deg, #0052ff, #1a73e8);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo svg {
+            width: 40px;
+            height: 40px;
+            fill: white;
+        }
+
+        h1 {
+            color: #1a1a1a;
+            font-size: 32px;
+            font-weight: 700;
+            margin: 0 0 12px 0;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            color: #666666;
+            font-size: 16px;
+            margin: 0 0 40px 0;
+            line-height: 1.5;
+        }
+
+        .wallet-section {
+            margin-bottom: 32px;
+        }
+
+        .connect-button {
+            background: linear-gradient(135deg, #0052ff, #1a73e8);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 280px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .connect-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(0, 82, 255, 0.3);
+        }
+
+        .connect-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .wallet-info {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 24px;
+            display: none;
+        }
+
+        .wallet-info.show {
+            display: block;
+        }
+
+        .address {
+            color: #666666;
+            font-size: 14px;
+            margin-bottom: 16px;
+            word-break: break-all;
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+
+        .balance {
+            color: #1a1a1a;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+
+        .balance-label {
+            color: #666666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .network-badge {
+            background: #10b981;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 16px;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 16px;
+            display: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .disconnect-button {
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .disconnect-button:hover {
+            background: #dc2626;
+        }
+
+        /* Стилі для вкладок */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e5e7eb;
+            margin: 24px 0 16px 0;
+            gap: 4px;
+        }
+
+        .tab-button {
+            background: none;
+            border: none;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #6b7280;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .tab-button:hover {
+            color: #374151;
+            background: #f9fafb;
+        }
+
+        .tab-button.active {
+            color: #0052ff;
+            background: #eff6ff;
+            border-bottom: 2px solid #0052ff;
+        }
+
+        .tab-content {
+            min-height: 200px;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Стилі для огляду */
+        .overview-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .stat-item {
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            color: #1f2937;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        /* Стилі для секцій */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            color: #1f2937;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .refresh-button {
+            background: none;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .refresh-button:hover {
+            background: #f3f4f6;
+        }
+
+        /* Стилі для списку токенів */
+        .tokens-list, .transactions-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .token-item, .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: #ffffff;
+        }
+
+        .token-info, .transaction-info {
+            flex: 1;
+        }
+
+        .token-symbol, .transaction-type {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 14px;
+        }
+
+        .token-name, .transaction-hash {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .token-balance, .transaction-amount {
+            text-align: right;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .transaction-date {
+            color: #6b7280;
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .loading-message, .empty-message {
+            text-align: center;
+            color: #6b7280;
+            padding: 32px;
+            font-style: italic;
+        }
+
+        .transaction-status {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <main class="container">
+   <div class="logo">
+    <svg viewbox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+    </svg>
+   </div>
+   <h1 id="main-title">Base Wallet Connect</h1>
+   <p class="subtitle">Підключіть свій гаманець до мережі Base та переглядайте баланс</p>
+   <div class="wallet-section"><button id="connect-button" class="connect-button"> <span id="button-text">Підключити гаманець</span> </button>
+    <div id="wallet-info" class="wallet-info">
+     <div class="network-badge">
+      Base Mainnet
+     </div>
+     <div class="address" id="wallet-address"></div>
+     <div class="balance-label" id="balance-label">
+      Ваш баланс ETH:
+     </div>
+     <div class="balance" id="wallet-balance">
+      0.0000 ETH
+     </div><!-- Вкладки -->
+     <div class="tabs"><button class="tab-button active" data-tab="overview">Огляд</button> <button class="tab-button" data-tab="tokens">Токени</button> <button class="tab-button" data-tab="transactions">Транзакції</button>
+     </div><!-- Контент вкладок -->
+     <div class="tab-content">
+      <div id="overview-tab" class="tab-panel active">
+       <div class="overview-stats">
+        <div class="stat-item">
+         <div class="stat-label">
+          Всього токенів
+         </div>
+         <div class="stat-value" id="total-tokens">
+          0
+         </div>
+        </div>
+        <div class="stat-item">
+         <div class="stat-label">
+          Транзакцій
+         </div>
+         <div class="stat-value" id="total-transactions">
+          0
+         </div>
+        </div>
+       </div>
+      </div>
+      <div id="tokens-tab" class="tab-panel">
+       <div class="section-header">
+        <h3>Ваші токени</h3><button id="refresh-tokens" class="refresh-button">🔄</button>
+       </div>
+       <div id="tokens-list" class="tokens-list">
+        <div class="loading-message">
+         Завантаження токенів...
+        </div>
+       </div>
+      </div>
+      <div id="transactions-tab" class="tab-panel">
+       <div class="section-header">
+        <h3>Останні транзакції</h3><button id="refresh-transactions" class="refresh-button">🔄</button>
+       </div>
+       <div id="transactions-list" class="transactions-list">
+        <div class="loading-message">
+         Завантаження транзакцій...
+        </div>
+       </div>
+      </div>
+     </div><button id="disconnect-button" class="disconnect-button">Відключити</button>
+    </div>
+    <div id="error-message" class="error-message"></div>
+   </div>
+  </main>
+  <script>
+        // Конфігурація Base мережі
+        const BASE_CHAIN_ID = '0x2105'; // 8453 в hex
+        const BASE_RPC_URL = 'https://mainnet.base.org';
+        
+        let isConnected = false;
+        let currentAccount = null;
+        let tokensData = [];
+        let transactionsData = [];
+
+        // Популярні токени в мережі Base
+        const POPULAR_TOKENS = {
+            '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913': { symbol: 'USDC', name: 'USD Coin', decimals: 6 },
+            '0x4200000000000000000000000000000000000006': { symbol: 'WETH', name: 'Wrapped Ether', decimals: 18 },
+            '0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb': { symbol: 'DAI', name: 'Dai Stablecoin', decimals: 18 },
+            '0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA': { symbol: 'USDbC', name: 'USD Base Coin', decimals: 6 },
+            '0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22': { symbol: 'cbETH', name: 'Coinbase Wrapped Staked ETH', decimals: 18 }
+        };
+
+        // Конфігурація для Elements SDK
+        const defaultConfig = {
+            main_title: "Base Wallet Connect",
+            connect_button_text: "Підключити гаманець",
+            balance_label: "Ваш баланс ETH:",
+            basescan_api_key: "EWI47HJARQ67CB3577MP7EZX9UNGS1AGHP"
+        };
+
+        // Ініціалізація Elements SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange: async (config) => {
+                    document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+                    
+                    const buttonText = document.getElementById('button-text');
+                    if (!isConnected) {
+                        buttonText.textContent = config.connect_button_text || defaultConfig.connect_button_text;
+                    }
+                    
+                    document.getElementById('balance-label').textContent = config.balance_label || defaultConfig.balance_label;
+                },
+                mapToCapabilities: (config) => ({
+                    recolorables: [
+                        {
+                            get: () => config.primary_color || "#0052ff",
+                            set: (value) => {
+                                config.primary_color = value;
+                                window.elementSdk.setConfig({ primary_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.background_color || "#ffffff",
+                            set: (value) => {
+                                config.background_color = value;
+                                window.elementSdk.setConfig({ background_color: value });
+                            }
+                        },
+                        {
+                            get: () => config.text_color || "#1a1a1a",
+                            set: (value) => {
+                                config.text_color = value;
+                                window.elementSdk.setConfig({ text_color: value });
+                            }
+                        }
+                    ],
+                    borderables: [],
+                    fontEditable: {
+                        get: () => config.font_family || "Inter",
+                        set: (value) => {
+                            config.font_family = value;
+                            window.elementSdk.setConfig({ font_family: value });
+                        }
+                    },
+                    fontSizeable: {
+                        get: () => config.font_size || 16,
+                        set: (value) => {
+                            config.font_size = value;
+                            window.elementSdk.setConfig({ font_size: value });
+                        }
+                    }
+                }),
+                mapToEditPanelValues: (config) => new Map([
+                    ["main_title", config.main_title || defaultConfig.main_title],
+                    ["connect_button_text", config.connect_button_text || defaultConfig.connect_button_text],
+                    ["basescan_api_key", config.basescan_api_key || defaultConfig.basescan_api_key],
+                    ["balance_label", config.balance_label || defaultConfig.balance_label]
+                ])
+            });
+        }
+
+        // Функція для показу помилки
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Функція для перевірки та додавання мережі Base
+        async function addBaseNetwork() {
+            try {
+                await window.ethereum.request({
+                    method: 'wallet_addEthereumChain',
+                    params: [{
+                        chainId: BASE_CHAIN_ID,
+                        chainName: 'Base',
+                        nativeCurrency: {
+                            name: 'Ethereum',
+                            symbol: 'ETH',
+                            decimals: 18
+                        },
+                        rpcUrls: [BASE_RPC_URL],
+                        blockExplorerUrls: ['https://basescan.org/']
+                    }]
+                });
+            } catch (error) {
+                console.error('Помилка додавання мережі:', error);
+                throw error;
+            }
+        }
+
+        // Функція для перемикання на мережу Base
+        async function switchToBase() {
+            try {
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: BASE_CHAIN_ID }]
+                });
+            } catch (error) {
+                if (error.code === 4902) {
+                    // Мережа не додана, додаємо її
+                    await addBaseNetwork();
+                } else {
+                    throw error;
+                }
+            }
+        }
+
+        // Функція для отримання балансу
+        async function getBalance(address) {
+            try {
+                const balance = await window.ethereum.request({
+                    method: 'eth_getBalance',
+                    params: [address, 'latest']
+                });
+                
+                // Конвертуємо з wei в ETH
+                const ethBalance = parseInt(balance, 16) / Math.pow(10, 18);
+                return ethBalance.toFixed(4);
+            } catch (error) {
+                console.error('Помилка отримання балансу:', error);
+                return '0.0000';
+            }
+        }
+
+        // Функція для отримання балансу токена
+        async function getTokenBalance(tokenAddress, walletAddress, decimals) {
+            try {
+                // ERC-20 balanceOf function signature
+                const data = '0x70a08231' + walletAddress.slice(2).padStart(64, '0');
+                
+                const balance = await window.ethereum.request({
+                    method: 'eth_call',
+                    params: [{
+                        to: tokenAddress,
+                        data: data
+                    }, 'latest']
+                });
+                
+                if (balance && balance !== '0x') {
+                    const balanceValue = parseInt(balance, 16) / Math.pow(10, decimals);
+                    return balanceValue;
+                }
+                return 0;
+            } catch (error) {
+                console.error('Помилка отримання балансу токена:', error);
+                return 0;
+            }
+        }
+
+        // Функція для завантаження токенів
+        async function loadTokens() {
+            if (!currentAccount) return;
+            
+            const tokensList = document.getElementById('tokens-list');
+            tokensList.innerHTML = '<div class="loading-message">Завантаження токенів...</div>';
+            
+            try {
+                tokensData = [];
+                
+                // Перевіряємо баланси популярних токенів
+                for (const [address, tokenInfo] of Object.entries(POPULAR_TOKENS)) {
+                    const balance = await getTokenBalance(address, currentAccount, tokenInfo.decimals);
+                    
+                    if (balance > 0) {
+                        tokensData.push({
+                            address,
+                            symbol: tokenInfo.symbol,
+                            name: tokenInfo.name,
+                            balance: balance,
+                            decimals: tokenInfo.decimals
+                        });
+                    }
+                }
+                
+                renderTokens();
+                updateOverviewStats();
+                
+            } catch (error) {
+                console.error('Помилка завантаження токенів:', error);
+                tokensList.innerHTML = '<div class="empty-message">Помилка завантаження токенів</div>';
+            }
+        }
+
+        // Функція для відображення токенів
+        function renderTokens() {
+            const tokensList = document.getElementById('tokens-list');
+            
+            if (tokensData.length === 0) {
+                tokensList.innerHTML = '<div class="empty-message">У вашому гаманці немає популярних токенів Base.<br><br>Перевіряються: USDC, WETH, DAI, USDbC, cbETH<br><br>Токени з\'являться тут, коли ви їх отримаєте.</div>';
+                return;
+            }
+            
+            const tokensHtml = tokensData.map(token => `
+                <div class="token-item">
+                    <div class="token-info">
+                        <div class="token-symbol">${token.symbol}</div>
+                        <div class="token-name">${token.name}</div>
+                    </div>
+                    <div class="token-balance">
+                        ${token.balance.toFixed(4)}
+                    </div>
+                </div>
+            `).join('');
+            
+            tokensList.innerHTML = tokensHtml;
+        }
+
+        // Функція для завантаження транзакцій
+        async function loadTransactions() {
+            if (!currentAccount) return;
+            
+            const transactionsList = document.getElementById('transactions-list');
+            transactionsList.innerHTML = '<div class="loading-message">Завантаження транзакцій...</div>';
+            
+            try {
+                // Спочатку пробуємо без API ключа (безкоштовний ліміт)
+                let apiUrl = `https://api.basescan.org/api?module=account&action=txlist&address=${currentAccount}&startblock=0&endblock=99999999&page=1&offset=10&sort=desc`;
+                
+                // Якщо є API ключ в конфігурації, додаємо його
+                const config = window.elementSdk?.config || defaultConfig;
+                if (config.basescan_api_key && config.basescan_api_key.trim() && config.basescan_api_key !== 'YOUR_API_KEY_HERE') {
+                    apiUrl += `&apikey=${config.basescan_api_key}`;
+                    console.log('Використовуємо API ключ для запиту');
+                } else {
+                    console.log('Використовуємо безкоштовний API (без ключа)');
+                }
+                
+                const response = await fetch(apiUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP помилка: ${response.status} ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('BaseScan API відповідь:', data);
+                
+                if (data.status === '1' && data.result && Array.isArray(data.result)) {
+                    if (data.result.length > 0) {
+                        // Успішно отримали транзакції з API
+                        transactionsData = data.result.slice(0, 10).map(tx => ({
+                            hash: tx.hash,
+                            from: tx.from,
+                            to: tx.to,
+                            value: tx.value,
+                            timestamp: parseInt(tx.timeStamp),
+                            status: tx.txreceipt_status === '1' ? 'success' : 'failed',
+                            blockNumber: parseInt(tx.blockNumber),
+                            gasUsed: tx.gasUsed,
+                            gasPrice: tx.gasPrice
+                        }));
+                        
+                        console.log(`✅ Завантажено ${transactionsData.length} реальних транзакцій з BaseScan`);
+                    } else {
+                        // Масив порожній - немає транзакцій
+                        console.log('Транзакції не знайдено для цього гаманця');
+                        transactionsData = [];
+                    }
+                    
+                } else if (data.status === '0') {
+                    // Обробляємо різні типи помилок API
+                    const message = data.message || data.result || 'Невідома помилка';
+                    console.log('BaseScan API повідомлення:', message);
+                    
+                    if (message.toLowerCase().includes('no transactions found') || 
+                        message.toLowerCase().includes('no records found')) {
+                        // Немає транзакцій - це нормально для нових гаманців
+                        transactionsData = [];
+                        
+                    } else if (message.toLowerCase().includes('rate limit') || 
+                               message.toLowerCase().includes('max rate limit reached') ||
+                               message.toLowerCase().includes('too many requests')) {
+                        // Перевищено ліміт - показуємо демо дані
+                        console.log('Перевищено ліміт API, показуємо демо дані');
+                        transactionsData = createDemoTransactions();
+                        showApiLimitNotice(transactionsList);
+                        
+                    } else if (message.toLowerCase().includes('invalid api key') ||
+                               message.toLowerCase().includes('forbidden') ||
+                               message.toLowerCase().includes('unauthorized')) {
+                        // Проблема з API ключем
+                        console.log('Проблема з API ключем, показуємо демо дані');
+                        transactionsData = createDemoTransactions();
+                        showApiKeyNotice(transactionsList);
+                        
+                    } else {
+                        // Інша помилка API
+                        throw new Error(`BaseScan API: ${message}`);
+                    }
+                    
+                } else {
+                    // Невідома структура відповіді
+                    console.error('Невідома відповідь API:', data);
+                    throw new Error('Невідома відповідь від BaseScan API');
+                }
+                
+                renderTransactions();
+                updateOverviewStats();
+                
+            } catch (error) {
+                console.error('Помилка завантаження транзакцій:', error);
+                
+                // У випадку будь-якої помилки показуємо демо дані
+                transactionsData = createDemoTransactions();
+                renderTransactions();
+                updateOverviewStats();
+                
+                // Показуємо повідомлення про помилку
+                showErrorNotice(transactionsList, error.message);
+            }
+        }
+
+        // Функція для створення демо транзакцій
+        function createDemoTransactions() {
+            const now = Math.floor(Date.now() / 1000);
+            return [
+                {
+                    hash: '0x1a2b3c4d5e6f7890abcdef1234567890abcdef12',
+                    from: currentAccount,
+                    to: '0x742d35Cc6634C0532925a3b8D400e4C0532925a3',
+                    value: '1000000000000000000', // 1 ETH
+                    timestamp: now - 3600,
+                    status: 'success',
+                    blockNumber: 12345678
+                },
+                {
+                    hash: '0x9876543210fedcba0987654321fedcba09876543',
+                    from: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+                    to: currentAccount,
+                    value: '500000000000000000', // 0.5 ETH
+                    timestamp: now - 7200,
+                    status: 'success',
+                    blockNumber: 12345677
+                },
+                {
+                    hash: '0xabcdef1234567890abcdef1234567890abcdef12',
+                    from: currentAccount,
+                    to: '0x4200000000000000000000000000000000000006',
+                    value: '250000000000000000', // 0.25 ETH
+                    timestamp: now - 14400,
+                    status: 'success',
+                    blockNumber: 12345676
+                }
+            ];
+        }
+
+        // Функція для показу повідомлення про ліміт API
+        function showApiLimitNotice(container) {
+            setTimeout(() => {
+                const notice = document.createElement('div');
+                notice.style.cssText = 'background: #fef3c7; color: #92400e; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 12px; text-align: center;';
+                notice.innerHTML = '⚠️ Показано демо транзакції через ліміт API. Спробуйте пізніше або отримайте API ключ на basescan.org';
+                container.insertBefore(notice, container.firstChild);
+            }, 100);
+        }
+
+        // Функція для показу повідомлення про API ключ
+        function showApiKeyNotice(container) {
+            setTimeout(() => {
+                const notice = document.createElement('div');
+                notice.style.cssText = 'background: #fee2e2; color: #dc2626; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 12px; text-align: center;';
+                notice.innerHTML = '🔑 API ключ недійсний. Показано демо дані. Отримайте новий ключ на <a href="https://basescan.org/apis" target="_blank" style="color: #dc2626; text-decoration: underline;">basescan.org</a>';
+                container.insertBefore(notice, container.firstChild);
+            }, 100);
+        }
+
+        // Функція для показу повідомлення про помилку
+        function showErrorNotice(container, errorMessage) {
+            setTimeout(() => {
+                const notice = document.createElement('div');
+                notice.style.cssText = 'background: #fee2e2; color: #dc2626; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 12px; text-align: center;';
+                notice.innerHTML = `❌ Помилка API: ${errorMessage}<br>Показано демо дані. <button onclick="loadTransactions()" style="background: #dc2626; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; margin-left: 8px;">🔄 Спробувати знову</button>`;
+                container.insertBefore(notice, container.firstChild);
+            }, 100);
+        }
+
+
+
+        // Функція для відображення транзакцій
+        function renderTransactions() {
+            const transactionsList = document.getElementById('transactions-list');
+            
+            if (transactionsData.length === 0) {
+                transactionsList.innerHTML = '<div class="empty-message">Транзакції не знайдено.<br><br>Це може означати, що гаманець новий або API тимчасово недоступний.<br><br>Спробуйте оновити через кілька хвилин.</div>';
+                return;
+            }
+            
+            const transactionsHtml = transactionsData.map(tx => {
+                const isOutgoing = tx.from.toLowerCase() === currentAccount.toLowerCase();
+                const amount = parseFloat(tx.value) / Math.pow(10, 18);
+                const date = new Date(tx.timestamp * 1000);
+                
+                return `
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-type">
+                                ${isOutgoing ? '📤 Відправлено' : '📥 Отримано'}
+                                <span class="transaction-status status-${tx.status}">${tx.status === 'success' ? 'Успішно' : 'Помилка'}</span>
+                            </div>
+                            <div class="transaction-hash">${tx.hash.slice(0, 10)}...${tx.hash.slice(-8)}</div>
+                            <div class="transaction-date">${date.toLocaleDateString('uk-UA')} ${date.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}</div>
+                        </div>
+                        <div class="transaction-amount">
+                            ${isOutgoing ? '-' : '+'}${amount.toFixed(4)} ETH
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            transactionsList.innerHTML = transactionsHtml;
+        }
+
+        // Функція для оновлення статистики
+        function updateOverviewStats() {
+            document.getElementById('total-tokens').textContent = tokensData.length;
+            document.getElementById('total-transactions').textContent = transactionsData.length;
+        }
+
+        // Функція для підключення гаманця
+        async function connectWallet() {
+            if (!window.ethereum) {
+                showError('MetaMask не встановлено! Будь ласка, встановіть MetaMask для продовження.');
+                return;
+            }
+
+            const button = document.getElementById('connect-button');
+            const buttonText = document.getElementById('button-text');
+            
+            try {
+                button.disabled = true;
+                buttonText.innerHTML = '<span class="loading"></span> Підключення...';
+
+                // Запитуємо дозвіл на підключення
+                const accounts = await window.ethereum.request({
+                    method: 'eth_requestAccounts'
+                });
+
+                if (accounts.length === 0) {
+                    throw new Error('Не вибрано жодного акаунту');
+                }
+
+                // Перемикаємося на мережу Base
+                await switchToBase();
+
+                currentAccount = accounts[0];
+                
+                // Отримуємо баланс
+                const balance = await getBalance(currentAccount);
+                
+                // Оновлюємо UI
+                document.getElementById('wallet-address').textContent = 
+                    `${currentAccount.slice(0, 6)}...${currentAccount.slice(-4)}`;
+                document.getElementById('wallet-balance').textContent = `${balance} ETH`;
+                document.getElementById('wallet-info').classList.add('show');
+                
+                buttonText.textContent = 'Підключено';
+                button.style.background = '#10b981';
+                isConnected = true;
+
+                // Завантажуємо токени та транзакції
+                await loadTokens();
+                await loadTransactions();
+
+            } catch (error) {
+                console.error('Помилка підключення:', error);
+                showError(`Помилка підключення: ${error.message}`);
+                button.disabled = false;
+                const config = window.elementSdk?.config || defaultConfig;
+                buttonText.textContent = config.connect_button_text || defaultConfig.connect_button_text;
+            }
+        }
+
+        // Функція для відключення гаманця
+        function disconnectWallet() {
+            currentAccount = null;
+            isConnected = false;
+            
+            document.getElementById('wallet-info').classList.remove('show');
+            
+            const button = document.getElementById('connect-button');
+            const buttonText = document.getElementById('button-text');
+            
+            button.disabled = false;
+            button.style.background = '';
+            
+            const config = window.elementSdk?.config || defaultConfig;
+            buttonText.textContent = config.connect_button_text || defaultConfig.connect_button_text;
+        }
+
+        // Функція для перемикання вкладок
+        function switchTab(tabName) {
+            // Прибираємо активний клас з усіх вкладок та панелей
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+            
+            // Додаємо активний клас до вибраної вкладки та панелі
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        // Обробники подій
+        document.getElementById('connect-button').addEventListener('click', connectWallet);
+        document.getElementById('disconnect-button').addEventListener('click', disconnectWallet);
+        
+        // Обробники для вкладок
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                const tabName = button.getAttribute('data-tab');
+                switchTab(tabName);
+            });
+        });
+        
+        // Обробники для кнопок оновлення
+        document.getElementById('refresh-tokens').addEventListener('click', loadTokens);
+        document.getElementById('refresh-transactions').addEventListener('click', loadTransactions);
+
+        // Слухаємо зміни акаунту
+        if (window.ethereum) {
+            window.ethereum.on('accountsChanged', (accounts) => {
+                if (accounts.length === 0) {
+                    disconnectWallet();
+                } else if (currentAccount && accounts[0] !== currentAccount) {
+                    // Акаунт змінився, переподключаємося
+                    connectWallet();
+                }
+            });
+
+            window.ethereum.on('chainChanged', (chainId) => {
+                if (chainId !== BASE_CHAIN_ID && isConnected) {
+                    showError('Будь ласка, перемкніться на мережу Base');
+                }
+            });
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99f180f24265ca52',t:'MTc2MzIzODU5Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
